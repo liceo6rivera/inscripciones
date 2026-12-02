@@ -51,8 +51,9 @@ Abrir esta carpeta, leer README.md y ESTADO.md, consultar `package.json`, realiz
 ## Traslado a GitHub Pages solicitado
 
 - Organización verificada: liceo6rivera; cuenta autenticada tiene administración de la organización.
-- Repositorio previsto: liceo6rivera/inscripciones; no existía al comenzar.
+- Repositorio creado y código subido: https://github.com/liceo6rivera/inscripciones . La carpeta local ya es ese repositorio Git, rama main.
 - Vite configurado con base relativa y workflow Pages agregado. Compilación correcta.
 - Dominio liceo6rivera.github.io autorizado en Firebase Authentication.
 - Mantener Firebase Auth/Firestore; no migrar ni borrar datos por cambiar el alojamiento.
-- Completar push y verificar ejecución de Pages antes de dar el nuevo enlace como publicado.
+- Publicación verificada: GitHub Actions 46982293945 completó build y deploy correctamente (commit cd00bdab7f5dbe33fc9d5fd63f57e002b33ddf4f). URL principal: https://liceo6rivera.github.io/inscripciones/ . HTTP 200 y recursos comprobados.
+- Documentación actualizada después del despliegue con [skip ci] para no recompilar sin cambios de aplicación. Firebase Hosting queda como publicación anterior; Sites no se modificó.
