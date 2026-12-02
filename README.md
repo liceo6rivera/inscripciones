@@ -17,11 +17,11 @@ Abre `http://127.0.0.1:5174/#demo` para explorar con datos ficticios. Para utili
 
 Lee **ESTADO.md** antes de continuar. El proyecto Firebase es `inscripciones-liceo6-rivera`. La configuración web pública ya está en `public/firebase-config.js`; no es una clave de administración. No compartas claves privadas de cuentas de servicio.
 
-Firestore ya está creado en São Paulo (southamerica-east1), con reglas publicadas. El sitio está en https://inscripciones-liceo6-rivera.web.app . Antes del primer uso falta habilitar Google y autorizar explícitamente el alta de la primera persona administradora. Un inicio de sesión de Google por sí solo no concede acceso a las fichas.
+Firestore ya está creado en São Paulo (southamerica-east1), con reglas publicadas. El sitio está en https://inscripciones-liceo6-rivera.web.app . Google y correo/contraseña están habilitados. La administración inicial ya se configuró con autorización explícita y se verificó en Firestore. Un inicio de sesión de Google por sí solo no concede acceso a las fichas.
 
 ## Primera administración
 
-Después de crear Firestore y publicar las reglas, en su consola crea la colección `staff`. El ID del documento debe ser el correo de Google exacto y en minúsculas. Para la cuenta propietaria prevista: `marcelopandocerp@gmail.com`.
+Después de crear Firestore y publicar las reglas, en su consola crea la colección `staff`. El ID del documento debe ser el correo de Google exacto y en minúsculas. Para la cuenta propietaria prevista: `[correo propietario reservado]`.
 
 Campos del documento:
 
@@ -90,7 +90,7 @@ El botón «Solicitar acceso de edición» está visible en el ingreso y para cu
 
 Administración muestra un contador y las solicitudes pendientes en vivo. «Aprobar edición» concede editor y cambia la solicitud a aprobada en una misma transacción; «Rechazar» mantiene el acceso cerrado. El solicitante recibe los cambios de estado en la página. No se envían invitaciones ni correos de aprobación desde el panel. La verificación y recuperación de contraseña sí usan los correos de Firebase cuando el usuario los solicita.
 
-Las solicitudes no crean al primer administrador. Esa alta sigue pendiente de autorización explícita de Marcelo para su propia cuenta (ver ESTADO.md). Las pruebas de reglas incluyen intentos de autoaprobación, identidad falsa, acceso mientras se espera y protección de salud después de aprobar edición.
+Las solicitudes no crean al primer administrador. La administración inicial ya está configurada y verificada (ver ESTADO.md). Las pruebas de reglas incluyen intentos de autoaprobación, identidad falsa, acceso mientras se espera y protección de salud después de aprobar edición.
 
 ## Alojamiento principal: GitHub Pages
 

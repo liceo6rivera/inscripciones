@@ -23,8 +23,8 @@ Reemplazar las pestañas de Inscripción SEPTIMOS26 por una aplicación que el u
 ## Pendiente antes del uso
 
 1. Authentication confirmado por API: Google habilitado con cliente configurado. Correo y contraseña habilitados explícitamente por el nuevo pedido. El paso manual anterior quedó resuelto; no hay traspaso de navegador pendiente.
-2. Alta de administración: auto-review rechazó el intento de crear staff/marcelopandocerp@gmail.com con role=admin y active=true por falta de autorización explícita para ese permiso persistente. No se ejecutó el comando. Solicitar autorización explícita y no eludir el rechazo por consola u otro mecanismo. La base no tiene personal autorizado todavía.
-3. Tras el alta, probar ingreso Google y una ficha ficticia en la nube.
+2. Administración inicial completada con autorización explícita del usuario. El permiso admin activo fue verificado mediante lectura posterior en Firestore. No volver a pedir autorización para esta misma alta.
+3. La cuenta propietaria puede ingresar con Google; si ya está en espera, pulsar Revisar mi acceso. La prueba interactiva del ingreso y de una ficha ficticia en la nube sigue pendiente.
 4. Antes de estudiantes reales, validación institucional y conservación/respaldos.
 
 ## Infraestructura confirmada
