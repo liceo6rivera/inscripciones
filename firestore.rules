@@ -1,0 +1,94 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signed(){return request.auth!=null && request.auth.token.email_verified==true;}
+    function email(){return request.auth.token.email.lower();}
+    function staff(){return get(/databases/$(database)/documents/staff/$(email())).data;}
+    function member(){return signed() && staff().active==true && staff().role in ['admin','editor','viewer'];}
+    function editor(){return member() && staff().role in ['admin','editor'];}
+    function admin(){return member() && staff().role=='admin';}
+    function key(s){return s.document=='' ? '' : string(s.schoolYear)+'_'+s.document.upper().replace('[.\\s,/–—-]','');}
+    function audited(id,s){
+      let a=getAfter(/databases/$(database)/documents/audit/$(id+'_'+string(s.version))).data;
+      return a.actor==request.auth.uid && a.studentId==id && a.version==s.version && a.at==request.time;
+    }
+    function valid(id,s){
+      return s.keys().hasAll(['id','fullName','schoolYear','document','documentKey','version','status','createdAt','updatedAt','incidents','photoDataUrl'])
+        && s.keys().hasOnly(['id','fullName','document','schoolYear','enrollmentDate','group','shift','plan','address','neighborhood','motherName','motherDocument','motherPhone','fatherName','fatherDocument','fatherPhone','guardianName','guardianDocument','guardianPhone','livesWith','siblings','otherRelative','housing','previousOrigin','previousYear','previousLevel','flagOath','imageConsent','outingsConsent','notes','incidents','photoDataUrl','createdAt','updatedAt','status','version','documentKey'])
+        && s.id==id && id.matches('[A-Za-z0-9_-]{1,128}')
+        && s.fullName is string && s.fullName.size()>0 && s.fullName.size()<=200
+        && s.schoolYear is int && s.schoolYear>=1900 && s.schoolYear<=2100
+        && s.document is string && s.document.size()<=128
+        && s.documentKey==key(s) && s.documentKey.size()<=180
+        && s.status in ['active','archived'] && s.version is int
+        && s.createdAt is string && s.updatedAt is string
+        && s.incidents is list && s.incidents.size()<=500
+        && s.photoDataUrl is string && s.photoDataUrl.size()<=256000
+        && (s.documentKey=='' || getAfter(/databases/$(database)/documents/documents/$(s.documentKey)).data.studentId==id)
+        && audited(id,s);
+    }
+    match /students/{id} {
+      allow read: if member();
+      allow create: if editor() && valid(id,request.resource.data) && request.resource.data.version==1;
+      allow update: if editor() && valid(id,request.resource.data)
+        && request.resource.data.version==resource.data.version+1
+        && request.resource.data.createdAt==resource.data.createdAt
+        && (resource.data.documentKey=='' || resource.data.documentKey==request.resource.data.documentKey || !existsAfter(/databases/$(database)/documents/documents/$(resource.data.documentKey)));
+      allow delete: if false;
+    }
+    match /health/{id} {
+      allow read: if admin();
+      allow create,update: if admin()
+        && request.resource.data.keys().hasOnly(['medicalProvider','healthCardStatus','healthCardMonth','healthCardYear','fitness','reportStatus','supportNeeds','controlledMedication','medicationName'])
+        && audited(id,getAfter(/databases/$(database)/documents/students/$(id)).data);
+      allow delete: if false;
+    }
+    match /documents/{key} {
+      allow read: if member();
+      allow create: if editor() && request.resource.data.keys().hasOnly(['studentId']) && getAfter(/databases/$(database)/documents/students/$(request.resource.data.studentId)).data.documentKey==key;
+      allow update: if editor() && request.resource.data==resource.data;
+      allow delete: if editor() && getAfter(/databases/$(database)/documents/students/$(resource.data.studentId)).data.documentKey!=key;
+    }
+    match /staff/{id} {
+      allow get: if signed() && (id==email() || admin());
+      allow list: if admin();
+      allow create,update: if admin() && id!=email() && id!='marcelopandocerp@gmail.com'
+        && request.resource.data.keys().hasOnly(['email','role','active'])
+        && request.resource.data.email==id && id==id.lower()
+        && request.resource.data.role in ['admin','editor','viewer'] && request.resource.data.active is bool;
+      allow delete: if false;
+    }
+    match /accessRequests/{id} {
+      function ownPending(){
+        let s=request.resource.data;
+        return signed() && id==request.auth.uid && s.uid==id && s.email==email()
+          && s.keys().hasAll(['uid','email','displayName','requestedRole','status','createdAt','updatedAt'])
+          && s.keys().hasOnly(['uid','email','displayName','requestedRole','status','createdAt','updatedAt'])
+          && s.displayName is string && s.displayName.size()>0 && s.displayName.size()<=100
+          && s.requestedRole=='editor' && s.status=='pending' && s.updatedAt==request.time;
+      }
+      allow get: if signed() && (id==request.auth.uid || admin());
+      allow list: if admin();
+      allow create: if ownPending() && request.resource.data.createdAt==request.time;
+      allow update: if
+        (ownPending() && resource.data.status=='rejected' && request.resource.data.createdAt==resource.data.createdAt)
+        || (admin() && resource.data.status=='pending' && resource.data.email!=email()
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','updatedAt','decidedAt','decidedBy'])
+          && request.resource.data.status in ['approved','rejected']
+          && request.resource.data.decidedBy==request.auth.uid && request.resource.data.decidedAt==request.time
+          && request.resource.data.updatedAt==request.time
+          && (request.resource.data.status=='rejected' ||
+            (getAfter(/databases/$(database)/documents/staff/$(resource.data.email)).data.active==true
+              && getAfter(/databases/$(database)/documents/staff/$(resource.data.email)).data.role in ['editor','admin'])));
+      allow delete: if false;
+    }
+    match /audit/{id} {
+      allow read: if admin();
+      allow create: if editor() && request.resource.data.actor==request.auth.uid && request.resource.data.at==request.time
+        && request.resource.data.keys().hasOnly(['actor','action','at','studentId','version','target'])
+        && request.resource.data.action in ['create','update','staff.update','access.approve','access.reject'];
+      allow update,delete: if false;
+    }
+    match /{document=**} {allow read,write: if false;}
+  }
+}

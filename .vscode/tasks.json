@@ -1,0 +1,1 @@
+{"version":"2.0.0","tasks":[{"label":"Abrir vista previa","type":"npm","script":"dev","isBackground":true,"problemMatcher":[]},{"label":"Comprobar proyecto","type":"shell","command":"npm test; npm run build","problemMatcher":[]}]}
