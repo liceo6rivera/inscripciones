@@ -8,6 +8,8 @@ Reemplazar las pestañas de Inscripción SEPTIMOS26 por una aplicación que el u
 
 ## Completado
 
+- Firma «Hecho por Prof. Marcelo Nuñez» agregada al pie de la aplicación.
+
 - Proyecto Firebase creado: `inscripciones-liceo6-rivera`.
 - Aplicación web registrada y configuración pública descargada.
 - Copia completa del frontend en esta carpeta. Verificado por inventario UI: ventana «Welcome - Inscripciones (Workspace) - Visual Studio Code» abierta.
